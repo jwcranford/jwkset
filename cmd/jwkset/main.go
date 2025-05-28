@@ -69,7 +69,7 @@ func main() {
 			metadata.KID = kidPrefix + strconv.Itoa(i)
 			use := determineUse(cert.KeyUsage)
 			if len(use) > 0 {
-				metadata.USE = jwkset.USE(use)
+				metadata.USE = use
 			}
 			x509Options := jwkset.JWKX509Options{
 				X5C: []*x509.Certificate{cert},
@@ -168,13 +168,13 @@ From RFC 7517:
    "enc" value is also to be used for public keys used for key agreement
    operations.
 */
-func determineUse(keyUsage x509.KeyUsage) string {
-	use := ""
+func determineUse(keyUsage x509.KeyUsage) jwkset.USE {
+	use := jwkset.USE("")
 	if hasAnyKeyUsage(keyUsage, x509.KeyUsageDataEncipherment, x509.KeyUsageKeyEncipherment, x509.KeyUsageKeyAgreement) {
-		use = "enc"
+		use = jwkset.UseEnc
 	} else 
 	if hasAnyKeyUsage(keyUsage, x509.KeyUsageDigitalSignature, x509.KeyUsageCRLSign, x509.KeyUsageCertSign, x509.KeyUsageContentCommitment) {
-		use = "sig"
+		use = jwkset.UseSig
 	} 
 	return use
 }
