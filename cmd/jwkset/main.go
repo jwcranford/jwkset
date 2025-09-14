@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
 	"log/slog"
@@ -66,7 +67,11 @@ func main() {
 				)
 				os.Exit(1)
 			}
-			metadata.KID = kidPrefix + strconv.Itoa(i)
+			if len(cert.SubjectKeyId) == 0 {
+				metadata.KID = kidPrefix + strconv.Itoa(i)
+			} else {
+				metadata.KID = base64.RawURLEncoding.EncodeToString(cert.SubjectKeyId)
+			}
 			x509Options := jwkset.JWKX509Options{
 				X5C: []*x509.Certificate{cert},
 			}
